@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+/src/data/tasks.json.*.tmp
+
+# Postman Local Mode çalışma alanı dosyaları
+/.postman/
+/postman/*
+!/postman/.gitkeep
+!/postman/TASKFLOW.postman_collection.json

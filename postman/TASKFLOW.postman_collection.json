@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "TASKFLOW — Backend API Testleri",
+    "description": "İstekleri 01–07 sırasıyla çalıştırın. Güncelleme ve silme öncesinde Postman test kaydını doğrulayan ek bir GET isteği yapılır.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const baseUrl = pm.collectionVariables.get('baseUrl');",
+          "pm.variables.set('baseUrl', baseUrl);",
+          "",
+          "const step = pm.info.requestName.slice(0, 2);",
+          "if (['03', '04', '05', '06'].includes(step)) {",
+          "    const taskId = pm.collectionVariables.get('taskId');",
+          "    const savedRun = pm.collectionVariables.get('taskflowRun');",
+          "    let run = {};",
+          "    try {",
+          "        if (savedRun) run = JSON.parse(savedRun) || {};",
+          "    } catch (error) {",
+          "        console.warn('Koleksiyonun test kaydı okunamadı.');",
+          "    }",
+          "    const changesTask = step === '04' || step === '05';",
+          "",
+          "    if (!/^[1-9][0-9]*$/.test(taskId) || run.id !== taskId || run.baseUrl !== baseUrl ||",
+          "        (changesTask && run.deleted) || (step === '06' && !run.deleted)) {",
+          "        console.warn('Bu istek için koleksiyona ait geçerli bir test görevi yok. İstek atlandı.');",
+          "        pm.execution.skipRequest();",
+          "    }",
+          "    pm.variables.set('taskId', taskId);",
+          "",
+          "    if (changesTask) {",
+          "        let matches = false;",
+          "        try {",
+          "            const response = await pm.sendRequest(baseUrl + '/tasks/' + taskId);",
+          "            const task = response.json();",
+          "            matches = response.code === 200 && task.id === Number(taskId) &&",
+          "                task.assignedAt === run.assignedAt && task.description === run.description;",
+          "        } catch (error) {",
+          "            console.warn('Test görevi kontrolü tamamlanamadı.');",
+          "        }",
+          "        if (!matches) {",
+          "            console.warn('Görevin bu çalıştırmada oluşturulduğu doğrulanamadı. İstek atlandı.');",
+          "            pm.execution.skipRequest();",
+          "        }",
+          "        pm.variables.set('testMarker', run.marker);",
+          "    }",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Görev oluşturma",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('taskId', '');",
+              "pm.collectionVariables.unset('taskflowRun');",
+              "pm.variables.set('testMarker', pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 ve dokuz alanlı görev; başarılıysa taskId kaydedilir', function () {",
+              "    pm.response.to.have.status(201);",
+              "    const task = pm.response.json();",
+              "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+              "    pm.expect(task).to.have.all.keys('id', 'title', 'description', 'assigneeId',",
+              "        'status', 'priority', 'assignedAt', 'startedAt', 'completedAt', 'dueDate');",
+              "    pm.expect(Number.isSafeInteger(task.id) && task.id > 0).to.equal(true);",
+              "    pm.expect(task).to.include(sent);",
+              "    pm.expect(new Date(task.assignedAt).toISOString()).to.equal(task.assignedAt);",
+              "    pm.expect(task.startedAt).to.equal(null);",
+              "    pm.expect(task.completedAt).to.equal(null);",
+              "",
+              "    const id = String(task.id);",
+              "    pm.collectionVariables.set('taskflowRun', JSON.stringify({",
+              "        id, baseUrl: pm.collectionVariables.get('baseUrl'),",
+              "        assignedAt: task.assignedAt, description: task.description,",
+              "        marker: pm.variables.get('testMarker'), deleted: false",
+              "    }));",
+              "    pm.collectionVariables.set('taskId', id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test görevi\",\n  \"description\": \"Postman test kaydı {{testMarker}}\",\n  \"assigneeId\": 1,\n  \"status\": \"pending\",\n  \"priority\": \"medium\",\n  \"dueDate\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tasks"
+      }
+    },
+    {
+      "name": "02 — Görevleri listeleme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ve listede yeni oluşturulan görev var', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const tasks = pm.response.json();",
+              "    const id = Number(pm.collectionVariables.get('taskId'));",
+              "    pm.expect(tasks).to.be.an('array');",
+              "    pm.expect(tasks.some(function (task) { return task.id === id; })).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tasks"
+      }
+    },
+    {
+      "name": "03 — Görev detayını getirme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 ve görev kimliği taskId ile aynı', function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.expect(pm.response.json().id).to.equal(Number(pm.collectionVariables.get('taskId')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "04 — Görevi güncelleme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200, yeni alanlar ve tutarlı tarihler', function () {",
+              "    pm.response.to.have.status(200);",
+              "    const task = pm.response.json();",
+              "    const sent = JSON.parse(pm.variables.replaceIn(pm.request.body.raw));",
+              "    const run = JSON.parse(pm.collectionVariables.get('taskflowRun'));",
+              "    pm.expect(task).to.include(sent);",
+              "    pm.expect(task.id).to.equal(Number(run.id));",
+              "    pm.expect(task.assignedAt).to.equal(run.assignedAt);",
+              "    pm.expect(new Date(task.startedAt).toISOString()).to.equal(task.startedAt);",
+              "    pm.expect(Date.parse(task.startedAt)).to.be.at.least(Date.parse(task.assignedAt));",
+              "    pm.expect(task.completedAt).to.equal(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman test görevi güncellendi\",\n  \"description\": \"Postman test kaydı {{testMarker}}\",\n  \"assigneeId\": 1,\n  \"status\": \"in_progress\",\n  \"priority\": \"high\",\n  \"dueDate\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "05 — Görevi silme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 ve boş yanıt gövdesi', function () {",
+              "    pm.response.to.have.status(204);",
+              "    pm.expect(pm.response.text()).to.equal('');",
+              "    const run = JSON.parse(pm.collectionVariables.get('taskflowRun'));",
+              "    run.deleted = true;",
+              "    pm.collectionVariables.set('taskflowRun', JSON.stringify(run));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "06 — Silinen görevi tekrar getirme",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 ve görev bulunamadı mesajı', function () {",
+              "    pm.response.to.have.status(404);",
+              "    pm.expect(pm.response.json().message).to.equal('Görev bulunamadı.');",
+              "    pm.collectionVariables.set('taskId', '');",
+              "    pm.collectionVariables.unset('taskflowRun');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "07 — Geçersiz veriyle görev oluşturma",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 ve başlık doğrulama mesajı', function () {",
+              "    pm.response.to.have.status(400);",
+              "    pm.expect(pm.response.json().message).to.include('title');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"\",\n  \"description\": \"Geçersiz Postman isteği\",\n  \"assigneeId\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/tasks"
+      }
+    }
+  ]
+}

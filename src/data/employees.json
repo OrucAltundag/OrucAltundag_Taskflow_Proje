@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "firstName": "Ekin",
+    "lastName": "Kıvılcım",
+    "department": "Yazılım"
+  },
+  {
+    "id": 2,
+    "firstName": "Deniz",
+    "lastName": "Gökiz",
+    "department": "Yazılım"
+  },
+  {
+    "id": 3,
+    "firstName": "Meriç",
+    "lastName": "Çamışık",
+    "department": "Test"
+  },
+  {
+    "id": 4,
+    "firstName": "İdil",
+    "lastName": "Güniz",
+    "department": "Tasarım"
+  },
+  {
+    "id": 5,
+    "firstName": "Duru",
+    "lastName": "Yelışık",
+    "department": "Test"
+  }
+]

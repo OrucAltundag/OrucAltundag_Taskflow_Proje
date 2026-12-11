@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "title": "Parola sıfırlama akışını düzelt",
+    "description": "Süresi dolmuş bağlantıların reddedilmesini ve yeni bağlantı istenebilmesini sağla.",
+    "assigneeId": 1,
+    "status": "completed",
+    "priority": "high",
+    "assignedAt": "2026-12-01T07:00:00Z",
+    "startedAt": "2026-12-01T08:30:00Z",
+    "completedAt": "2026-12-04T11:30:00Z",
+    "dueDate": "2026-12-03T14:00:00Z"
+  },
+  {
+    "id": 2,
+    "title": "Bildirim tercihlerini kaydet",
+    "description": "Kullanıcının e-posta bildirim tercihlerini ayarlar ekranından kaydetmesini sağla.",
+    "assigneeId": 2,
+    "status": "in_progress",
+    "priority": "medium",
+    "assignedAt": "2026-12-07T08:00:00Z",
+    "startedAt": "2026-12-08T07:30:00Z",
+    "completedAt": null,
+    "dueDate": "2026-12-11T14:00:00Z"
+  },
+  {
+    "id": 3,
+    "title": "Oturum açma senaryolarını test et",
+    "description": "Geçerli ve hatalı parola girişlerini test et, hata mesajlarını kontrol et.",
+    "assigneeId": 3,
+    "status": "completed",
+    "priority": "medium",
+    "assignedAt": "2026-12-02T07:30:00Z",
+    "startedAt": "2026-12-02T09:00:00Z",
+    "completedAt": "2026-12-03T10:00:00Z",
+    "dueDate": "2026-12-04T14:00:00Z"
+  },
+  {
+    "id": 4,
+    "title": "Boş arama sonucu ekranını tasarla",
+    "description": "Sonuç bulunamadığında gösterilecek mesajı ve arama önerilerini tasarla.",
+    "assigneeId": 4,
+    "status": "pending",
+    "priority": "low",
+    "assignedAt": "2026-12-09T07:00:00Z",
+    "startedAt": null,
+    "completedAt": null,
+    "dueDate": null
+  },
+  {
+    "id": 5,
+    "title": "Dosya yükleme sınırlarını test et",
+    "description": "Desteklenmeyen dosya türleriyle, boyut sınırındaki ve sınırı aşan dosyalarla yüklemeyi dene.",
+    "assigneeId": 5,
+    "status": "in_progress",
+    "priority": "high",
+    "assignedAt": "2026-12-08T08:00:00Z",
+    "startedAt": "2026-12-09T08:15:00Z",
+    "completedAt": null,
+    "dueDate": "2026-12-11T14:00:00Z"
+  },
+  {
+    "id": 6,
+    "title": "Arama sonuçlarına sayfalama ekle",
+    "description": "Arama sonuçlarını sayfalara böl ve son sayfadaki gezinme davranışını belirle.",
+    "assigneeId": 1,
+    "status": "pending",
+    "priority": "medium",
+    "assignedAt": "2026-12-10T07:00:00Z",
+    "startedAt": null,
+    "completedAt": null,
+    "dueDate": "2026-12-15T14:00:00Z"
+  },
+  {
+    "id": 7,
+    "title": "Profil formundaki etiketleri düzenle",
+    "description": "Profil formunda alan etiketi ve doğrulama mesajı yerleşimini tutarlı hâle getir.",
+    "assigneeId": 4,
+    "status": "completed",
+    "priority": "low",
+    "assignedAt": "2026-12-03T07:00:00Z",
+    "startedAt": "2026-12-03T10:00:00Z",
+    "completedAt": "2026-12-07T10:30:00Z",
+    "dueDate": null
+  },
+  {
+    "id": 8,
+    "title": "Profil değişikliklerini mobil tarayıcıda test et",
+    "description": "Dar ekranda profil formunu doldurma, kaydetme ve hata mesajlarını okuma adımlarını dene.",
+    "assigneeId": 3,
+    "status": "pending",
+    "priority": "high",
+    "assignedAt": "2026-12-10T08:00:00Z",
+    "startedAt": null,
+    "completedAt": null,
+    "dueDate": "2026-12-14T14:00:00Z"
+  }
+]
